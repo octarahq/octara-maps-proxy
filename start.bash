@@ -1,4 +1,4 @@
 #!/bin/bash
 
-chmod -x ./octara-maps-proxy
-./octara-maps-proxy
+chmod +x ./octara-maps-proxy
+exec ./octara-maps-proxy
