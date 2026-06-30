@@ -4,8 +4,10 @@ import (
 	routes "octara-maps-proxy/internal/api/routes"
 	"octara-maps-proxy/internal/config"
 
+	_ "octara-maps-proxy/internal/api/routes/data/transit/stop"
 	_ "octara-maps-proxy/internal/api/routes/navigation/transit"
 	_ "octara-maps-proxy/internal/api/routes/ping"
+	_ "octara-maps-proxy/internal/api/routes/tiles/transit"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
