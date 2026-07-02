@@ -5,6 +5,7 @@ import (
 	"log"
 	"octara-maps-proxy/internal/api"
 	"octara-maps-proxy/internal/config"
+	"octara-maps-proxy/internal/db"
 )
 
 func main() {
@@ -14,7 +15,9 @@ func main() {
 		return
 	}
 
-	r := api.NewRouter(cfg)
+	db := db.New()
+
+	r := api.NewRouter(cfg, db)
 
 	if err := r.Run(fmt.Sprintf(":%d", cfg.Port)); err != nil {
 		log.Fatalf("failed to run server: %v", err)

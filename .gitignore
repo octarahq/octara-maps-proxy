@@ -3,3 +3,8 @@
 .orion/
 octara-maps-proxy
 data/
+transit.db
+cmd/
+
+!internal/api/routes/data/
+!internal/api/routes/data/**

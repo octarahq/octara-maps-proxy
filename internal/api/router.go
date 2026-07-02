@@ -3,6 +3,7 @@ package api
 import (
 	routes "octara-maps-proxy/internal/api/routes"
 	"octara-maps-proxy/internal/config"
+	"octara-maps-proxy/internal/db"
 
 	_ "octara-maps-proxy/internal/api/routes/data/transit/stop"
 	_ "octara-maps-proxy/internal/api/routes/navigation/transit"
@@ -13,7 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func NewRouter(cfg config.Env) *gin.Engine {
+func NewRouter(cfg config.Env, DB *db.DB) *gin.Engine {
 	r := gin.Default()
 
 	r.Use(cors.Default())
@@ -22,6 +23,7 @@ func NewRouter(cfg config.Env) *gin.Engine {
 	{
 		baseGroup.Use(func(c *gin.Context) {
 			c.Set("config", cfg)
+			c.Set("db", DB)
 			c.Next()
 		})
 
