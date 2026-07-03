@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"octara-maps-proxy/internal/api/routes"
 	"octara-maps-proxy/internal/db"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -57,6 +58,9 @@ func handleStopInfo(c *gin.Context) {
 		time.Sunday:    "Trip__Service__Sunday",
 	}[weekday]
 
+	currentDateStr := fmt.Sprintf("%04d%02d%02d", parsed.Year(), parsed.Month(), parsed.Day())
+	currentDateInt, _ := strconv.Atoi(currentDateStr)
+
 	var stopTimes []db.StopTime
 	if err := b.GormDB.
 		Preload("Trip").
@@ -65,7 +69,7 @@ func handleStopInfo(c *gin.Context) {
 		Preload("Stop").
 		Joins("Trip").
 		Joins("Trip.Service").
-		Where("stop_id = ? AND arrival_time > ? AND "+weekdayColumn+" = ?", id, seconds, true).
+		Where("stop_id = ? AND arrival_time > ? AND "+weekdayColumn+" = ? AND \"Trip__Service\".\"start_date\" <= ? AND \"Trip__Service\".\"end_date\" >= ?", id, seconds, true, currentDateInt, currentDateInt).
 		Order("arrival_time ASC").
 		Find(&stopTimes).Error; err != nil {
 		fmt.Println("DB error:", err)

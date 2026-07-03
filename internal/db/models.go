@@ -48,6 +48,8 @@ type Service struct {
 	Friday    bool
 	Saturday  bool
 	Sunday    bool
+	StartDate int
+	EndDate   int
 }
 
 type ServiceException struct {
