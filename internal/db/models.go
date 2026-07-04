@@ -28,6 +28,7 @@ type Trip struct {
 	Shape     Shape  `gorm:"foreignKey:ShapeID;references:ShapeID"`
 	ServiceID string
 	Service   Service `gorm:"foreignKey:ServiceID;references:ServiceID"`
+	StopTimes []StopTime `gorm:"foreignKey:TripID;references:TripID"`
 }
 
 type StopTime struct {

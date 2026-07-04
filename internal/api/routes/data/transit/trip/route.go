@@ -7,6 +7,7 @@ import (
 	"octara-maps-proxy/internal/db"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -29,6 +30,10 @@ func handleTripInfo(c *gin.Context) {
 	var trip db.Trip
 	if err := b.GormDB.
 		Preload("Service").
+		Preload("StopTimes", func(db *gorm.DB) *gorm.DB {
+			return db.Order("stop_sequence ASC")
+		}).
+		Preload("StopTimes.Stop").
 		Joins("Route").
 		Joins("Shape").
 		Joins("Service").
