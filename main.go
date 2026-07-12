@@ -6,6 +6,7 @@ import (
 	"octara-maps-proxy/internal/api"
 	"octara-maps-proxy/internal/config"
 	"octara-maps-proxy/internal/db"
+	"octara-maps-proxy/internal/services"
 )
 
 func main() {
@@ -16,6 +17,8 @@ func main() {
 	}
 
 	db := db.New()
+
+	services.RunServices(db)
 
 	r := api.NewRouter(cfg, db)
 
