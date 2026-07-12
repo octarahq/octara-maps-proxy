@@ -73,7 +73,7 @@ func handleTrafficData(c *gin.Context) {
 
 	minLat, maxLat, minLon, maxLon := tileToBoundingBox(x, y, z)
 
-	var events []db.TrafficEvent
+	events := make([]db.TrafficEvent, 0)
 	if err := b.GormDB.Where("lat >= ? AND lat <= ? AND lon >= ? AND lon <= ?", minLat, maxLat, minLon, maxLon).Find(&events).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch traffic data"})
 		return

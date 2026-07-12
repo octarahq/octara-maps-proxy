@@ -37,8 +37,6 @@ func MapSituationToEvent(s Situation) db.TrafficEvent {
 }
 
 func SaveEnvelope(d *db.DB, envelope SoapEnvelope) {
-	activeIDs := make([]string, 0)
-
 	for _, sit := range envelope.Body.D2LogicalModel.PayloadPublication.Situations {
 		event := MapSituationToEvent(sit)
 
@@ -50,8 +48,6 @@ func SaveEnvelope(d *db.DB, envelope SoapEnvelope) {
 			continue
 		}
 
-		activeIDs = append(activeIDs, event.ID)
-
 		err := d.GormDB.Clauses(clause.OnConflict{
 			Columns:   []clause.Column{{Name: "id"}},
 			DoUpdates: clause.AssignmentColumns([]string{"type", "severity", "lat", "lon", "road_name", "description"}),
@@ -59,18 +55,6 @@ func SaveEnvelope(d *db.DB, envelope SoapEnvelope) {
 
 		if err != nil {
 			log.Printf("Erreur sauvegarde event %s: %v", event.ID, err)
-		}
-	}
-
-	if len(activeIDs) > 0 {
-		err := d.GormDB.Where("id NOT IN ?", activeIDs).Delete(&db.TrafficEvent{}).Error
-		if err != nil {
-			log.Printf("Erreur nettoyage anciens events: %v", err)
-		}
-	} else {
-		err := d.GormDB.Where("1 = 1").Delete(&db.TrafficEvent{}).Error
-		if err != nil {
-			log.Printf("Erreur nettoyage anciens events: %v", err)
 		}
 	}
 }
