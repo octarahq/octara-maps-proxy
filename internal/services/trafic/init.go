@@ -16,5 +16,4 @@ func Init(d *db.DB) {
 	}
 
 	SaveEnvelope(d, result)
-	fmt.Println("saved")
 }

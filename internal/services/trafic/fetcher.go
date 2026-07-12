@@ -44,7 +44,7 @@ func GetBFLastTimestamp() int {
 
 func BFFetcher(timestamp int) (SoapEnvelope, error) {
 	url := fmt.Sprintf("http://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/%d.xml", timestamp)
-	fmt.Println(url)
+
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return SoapEnvelope{}, err
