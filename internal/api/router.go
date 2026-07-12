@@ -7,6 +7,7 @@ import (
 
 	_ "octara-maps-proxy/internal/api/routes/data/transit/stop"
 	_ "octara-maps-proxy/internal/api/routes/data/transit/trip"
+	_ "octara-maps-proxy/internal/api/routes/data/traffic"
 	_ "octara-maps-proxy/internal/api/routes/navigation/transit"
 	_ "octara-maps-proxy/internal/api/routes/ping"
 	_ "octara-maps-proxy/internal/api/routes/tiles/transit"
