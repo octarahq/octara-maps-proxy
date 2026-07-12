@@ -33,8 +33,8 @@ func New() *DB {
 	}
 
 	err = db.AutoMigrate(
-		&Stop{}, &Route{}, &Shape{}, &Trip{}, &StopTime{},
-		&Service{}, &ServiceException{},
+		&Stop{}, &Route{}, &Shape{}, &Trip{}, &StopTime{}, &Service{}, &ServiceException{},
+		&TrafficEvent{},
 	)
 	if err != nil {
 		log.Fatalf("Erreur lors de la migration de la base de donnees: %v", err)

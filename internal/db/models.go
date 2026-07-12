@@ -1,5 +1,7 @@
 package db
 
+import "time"
+
 type Stop struct {
 	StopID string `gorm:"primaryKey"`
 	Name   string `gorm:"index"`
@@ -27,7 +29,7 @@ type Trip struct {
 	ShapeID   string `gorm:"index"`
 	Shape     Shape  `gorm:"foreignKey:ShapeID;references:ShapeID"`
 	ServiceID string
-	Service   Service `gorm:"foreignKey:ServiceID;references:ServiceID"`
+	Service   Service    `gorm:"foreignKey:ServiceID;references:ServiceID"`
 	StopTimes []StopTime `gorm:"foreignKey:TripID;references:TripID"`
 }
 
@@ -54,8 +56,20 @@ type Service struct {
 }
 
 type ServiceException struct {
-	ServiceID     string `gorm:"primaryKey"`
+	ServiceID     string  `gorm:"primaryKey"`
 	Service       Service `gorm:"foreignKey:ServiceID"`
-	Date          string `gorm:"primaryKey"`
+	Date          string  `gorm:"primaryKey"`
 	ExceptionType int
+}
+
+type TrafficEvent struct {
+	ID          string `gorm:"primaryKey"`
+	Type        string
+	Severity    string
+	Lat         float64
+	Lon         float64
+	RoadName    string
+	Description string
+	CreatedAt   time.Time
+	IsEnded     bool `gorm:"index"`
 }
