@@ -8,3 +8,4 @@ cmd/
 
 !internal/api/routes/data/
 !internal/api/routes/data/**
+scripts/

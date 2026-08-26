@@ -6,10 +6,10 @@ import (
 	"io"
 	"math"
 	"net/http"
-	"net/url"
 	"strings"
 
 	"octara-maps-proxy/internal/api/routes"
+	"octara-maps-proxy/internal/db"
 
 	"github.com/gin-gonic/gin"
 )
@@ -56,74 +56,26 @@ func getDistanceAlongRoute(pLon, pLat float64, path [][]float64) (float64, float
 	return distAlong, minDist
 }
 
-type OverpassResponse struct {
-	Elements []struct {
-		Id   int64             `json:"id"`
-		Lat  float64           `json:"lat"`
-		Lon  float64           `json:"lon"`
-		Tags map[string]string `json:"tags"`
-	} `json:"elements"`
-}
-
-func fetchHazards(minLat, minLon, maxLat, maxLon float64, path [][]float64) []map[string]interface{} {
-	query := fmt.Sprintf(`[out:json][timeout:25];
-(
-  node["traffic_calming"](%f,%f,%f,%f);
-  node["highway"="speed_camera"](%f,%f,%f,%f);
-  node["railway"="level_crossing"](%f,%f,%f,%f);
-  node["amenity"~"school|kindergarten"](%f,%f,%f,%f);
-);
-out center;`,
-		minLat, minLon, maxLat, maxLon,
-		minLat, minLon, maxLat, maxLon,
-		minLat, minLon, maxLat, maxLon,
-		minLat, minLon, maxLat, maxLon)
-
-	resp, err := http.PostForm("https://overpass-api.de/api/interpreter", url.Values{"data": {query}})
-	if err != nil {
-		fmt.Println("Overpass error:", err)
-		return []map[string]interface{}{}
-	}
-	defer resp.Body.Close()
-
-	var opResp OverpassResponse
-	if err := json.NewDecoder(resp.Body).Decode(&opResp); err != nil {
-		fmt.Println("Overpass decode error:", err)
-		return []map[string]interface{}{}
-	}
-
+func fetchHazards(DB *db.DB, minLat, minLon, maxLat, maxLon float64, path [][]float64) []map[string]interface{} {
 	hazards := []map[string]interface{}{}
 
-	for _, el := range opResp.Elements {
+	var dbHazards []db.Hazard
+	res := DB.GormDB.Where("lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?", minLat, maxLat, minLon, maxLon).Find(&dbHazards)
+	if res.Error != nil {
+		fmt.Println("DB error:", res.Error)
+		return hazards
+	}
+
+	for _, el := range dbHazards {
 		distAlong, distToRoute := getDistanceAlongRoute(el.Lon, el.Lat, path)
 		if distToRoute > 50 {
 			continue
 		}
 
-		hType := "unknown"
-		hSubtype := "general"
-
-		if val, ok := el.Tags["traffic_calming"]; ok {
-			hType = "speed_bump"
-			hSubtype = val
-		} else if el.Tags["highway"] == "speed_camera" {
-			hType = "speed_camera"
-			hSubtype = "fixed"
-		} else if el.Tags["railway"] == "level_crossing" {
-			hType = "level_crossing"
-			hSubtype = el.Tags["crossing:barrier"]
-			if hSubtype == "" {
-				hSubtype = "unknown"
-			}
-		} else if el.Tags["amenity"] == "school" || el.Tags["amenity"] == "kindergarten" {
-			hType = "school_zone"
-			hSubtype = el.Tags["amenity"]
-		}
-
 		hazards = append(hazards, map[string]interface{}{
-			"id":                   el.Id,
-			"type":                 hType,
-			"subtype":              hSubtype,
+			"id":                   el.ID,
+			"type":                 el.Type,
+			"subtype":              el.Subtype,
 			"lat":                  el.Lat,
 			"lon":                  el.Lon,
 			"distance_along_route": distAlong,
@@ -135,6 +87,8 @@ out center;`,
 }
 
 func handleNavigationRoute(c *gin.Context) {
+	DB := c.MustGet("db").(*db.DB)
+
 	mode := c.Param("mode")
 	coords := c.Param("coords")
 	if strings.HasPrefix(coords, "/") {
@@ -221,7 +175,7 @@ func handleNavigationRoute(c *gin.Context) {
 				minLon -= marginLon
 				maxLon += marginLon
 
-				hazards := fetchHazards(minLat, minLon, maxLat, maxLon, path)
+				hazards := fetchHazards(DB, minLat, minLon, maxLat, maxLon, path)
 				routeMap["hazards"] = hazards
 			}
 		}

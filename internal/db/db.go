@@ -10,6 +10,14 @@ import (
 	"gorm.io/gorm/logger"
 )
 
+type Hazard struct {
+	ID      int     `gorm:"primaryKey;autoIncrement"`
+	Type    string  `gorm:"index"`
+	Subtype string
+	Lat     float64 `gorm:"index:idx_lat_lon"`
+	Lon     float64 `gorm:"index:idx_lat_lon"`
+}
+
 type DB struct {
 	GormDB *gorm.DB
 }
@@ -34,7 +42,7 @@ func New() *DB {
 
 	err = db.AutoMigrate(
 		&Stop{}, &Route{}, &Shape{}, &Trip{}, &StopTime{}, &Service{}, &ServiceException{},
-		&TrafficEvent{},
+		&TrafficEvent{}, &Hazard{},
 	)
 	if err != nil {
 		log.Fatalf("Erreur lors de la migration de la base de donnees: %v", err)
